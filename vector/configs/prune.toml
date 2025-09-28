@@ -1,0 +1,25 @@
+[sources.stdin]
+type = "stdin"
+
+[transforms.prune]
+type = "remap"
+inputs = ["stdin"]
+source = '''
+. = {
+  "ts": to_timestamp!(.timestamp),
+  "src_ip": .src_ip,
+  "dst_ip": .dst_ip,
+  "event_id": to_string!(.event_id),
+  "message": to_string!(.message),
+  "profile": "prune",
+  "is_attack": to_int!(.is_attack, default: 0)
+}
+'''
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["prune"]
+database = "logs"
+endpoint = "http://clickhouse:8123"
+table = "reduced"
+skip_unknown_fields = true
+compression = "gzip"

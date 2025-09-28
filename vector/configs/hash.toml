@@ -1,0 +1,19 @@
+[sources.stdin]
+type = "stdin"
+
+[transforms.normalize]
+type = "remap"
+inputs = ["stdin"]
+source = '''
+.msg_norm = downcase!(to_string!(.message))
+.msg_hash = sha1!(.msg_norm)
+. = merge(., {"message": .msg_hash, "profile": "hash"})
+'''
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["normalize"]
+database = "logs"
+endpoint = "http://clickhouse:8123"
+table = "reduced"
+skip_unknown_fields = true
+compression = "gzip"

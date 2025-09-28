@@ -1,0 +1,16 @@
+[sources.stdin]
+type = "stdin"
+
+[transforms.filter]
+type = "filter"
+inputs = ["stdin"]
+condition = '.event_id != "4624" || .status != "success"'
+
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["filter"]
+database = "logs"
+endpoint = "http://clickhouse:8123"
+table = "reduced"
+skip_unknown_fields = true
+compression = "gzip"

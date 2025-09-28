@@ -1,0 +1,16 @@
+[sources.stdin]
+type = "stdin"
+
+[transforms.sample]
+type = "sample"
+inputs = ["stdin"]
+rate = 0.1
+
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["sample"]
+database = "logs"
+endpoint = "http://clickhouse:8123"
+table = "reduced"
+skip_unknown_fields = true
+compression = "gzip"
