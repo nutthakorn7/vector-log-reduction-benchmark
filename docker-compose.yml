@@ -1,0 +1,15 @@
+version: "3.9"
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.12
+    container_name: clickhouse
+    ports: ["8123:8123","9000:9000"]
+    volumes:
+      - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  vector:
+    image: timberio/vector:0.36.0-alpine
+    container_name: vector
+    depends_on: [clickhouse]
+    command: ["--config-dir", "/etc/vector"]
+    volumes:
+      - ./vector/configs:/etc/vector:ro
