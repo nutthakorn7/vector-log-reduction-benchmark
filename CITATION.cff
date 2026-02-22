@@ -1,11 +1,21 @@
 cff-version: 1.2.0
-title: "Vector Log Reduction Benchmark"
-message: "If you use this artifact, please cite it as below."
+message: "If you use this artifact, please cite the associated paper as below."
 type: software
+title: "vector-log-reduction-benchmark"
 authors:
-  - family-names: "Nutthakorn"
-    given-names: "N."
-version: "0.1.0"
-date-released: "2025-09-28"
-doi: "10.0000/DOI-TBD"
+  - family-names: "Thamrongworakun"
+    given-names: "Nutthakorn"
+preferred-citation:
+  type: article
+  title: "Context-Aware Security Telemetry Reduction: A Streaming Architecture for Scalable SOC Pipelines"
+  authors:
+    - family-names: "Thamrongworakun"
+      given-names: "Nutthakorn"
+  journal: "IEEE Access"
+  year: 2026
+  doi: "TBD"
+  url: "https://github.com/nutthakorn7/vector-log-reduction-benchmark"
+version: "1.0.0"
+date-released: "2026-02-22"
 repository-code: "https://github.com/nutthakorn7/vector-log-reduction-benchmark"
+license: MIT

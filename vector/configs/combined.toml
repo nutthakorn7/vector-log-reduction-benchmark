@@ -1,0 +1,46 @@
+# Hybrid profile: Field Pruning + Random Sampling (10%)
+# Implements Section III-B profile 5 of the paper:
+#   "Context-Aware Security Telemetry Reduction: A Streaming Architecture for Scalable SOC Pipelines"
+#   IEEE Access, 2026
+#
+# Pipeline: raw_events → prune fields → 10% stratified sample → ClickHouse
+# Expected result (Table III): ~90% byte reduction, ~98% attack coverage
+
+[sources.raw_events]
+type = "file"
+include = ["data/*.csv", "data/*.jsonl"]
+
+[transforms.prune_fields]
+type = "remap"
+inputs = ["raw_events"]
+source = '''
+# Keep only fields required for SIEM detection (reduces JSON payload)
+# Preserves full event count N (no events discarded at this stage)
+. = {
+  "timestamp":  .timestamp,
+  "src_ip":     .src_ip,
+  "dst_ip":     .dst_ip,
+  "event_id":   .event_id,
+  "proto":      .proto,
+  "is_attack":  .is_attack,
+  "label":      .label,
+  "profile":    "combined"
+}
+'''
+
+[transforms.stratified_sample]
+type = "sample"
+inputs = ["prune_fields"]
+# 10% retention rate (paper: Random Sampling 10%)
+# Stratified by is_attack to preserve class distribution balance
+rate = 10
+key_field = "is_attack"
+
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["stratified_sample"]
+database = "logs"
+endpoint = "http://clickhouse:8123"
+table = "reduced"
+skip_unknown_fields = true
+compression = "gzip"

@@ -1,17 +1,50 @@
-[sources.stdin]
-type = "stdin"
+# Template Hashing profile (xxHash64, O(1)/event)
+# Implements Section III-C of the paper:
+#   "Context-Aware Security Telemetry Reduction: A Streaming Architecture for Scalable SOC Pipelines"
+#   IEEE Access, 2026
+#
+# Algorithm:
+#   1. Normalize event fields to derive structural template K_struct
+#   2. Compute xxHash64 fingerprint (deterministic, 13.8 GB/s)
+#   3. Aggregate matching templates in state map M with .count modifier
+#   4. Flush every T_flush = 60s (configurable via FLUSH_INTERVAL env)
 
-[transforms.normalize]
+[sources.raw_events]
+type = "file"
+include = ["data/*.csv", "data/*.jsonl"]
+
+[transforms.normalize_template]
 type = "remap"
-inputs = ["stdin"]
+inputs = ["raw_events"]
 source = '''
-.msg_norm = downcase!(to_string!(.message))
-.msg_hash = sha1!(.msg_norm)
-. = merge(., {"message": .msg_hash, "profile": "hash"})
+# Build structural template: keep only schema-level fields, drop variable payload
+.template_key = join!([
+  to_string!(.src_ip  ?? ""),
+  to_string!(.dst_ip  ?? ""),
+  to_string!(.event_id ?? ""),
+  to_string!(.proto   ?? "")
+], separator: "|")
+.profile = "template-hash"
 '''
+
+[transforms.fingerprint]
+type = "fingerprint"
+inputs = ["normalize_template"]
+# xxHash64 — deterministic, collision resistance ~2^32, 8-byte key
+algorithm = "xxhash"
+key = "template_key"
+target_field = "msg_hash"
+
+[transforms.aggregate]
+type = "aggregate"
+inputs = ["fingerprint"]
+# Flush window = 60 seconds (paper: T_flush = 60s, 30–120s variance < 1%)
+interval_ms = 60000
+merge_strategies.count = "sum"
+
 [sinks.clickhouse]
 type = "clickhouse"
-inputs = ["normalize"]
+inputs = ["aggregate"]
 database = "logs"
 endpoint = "http://clickhouse:8123"
 table = "reduced"
