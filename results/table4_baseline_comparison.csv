@@ -1,0 +1,7 @@
+setup,reduction_pct,cpu_pct,memory_mb,output_gb_per_hour
+Filebeat (Baseline),0.0,58.2,620,36.0
+Vector (Filter-only),38.2,46.0,540,22.5
+Vector (Field Pruning),56.1,44.7,530,18.1
+Vector (Sampling 10%),89.8,41.3,480,3.9
+Vector (Template Hashing),68.4,49.5,570,12.8
+Vector (Hybrid),90.5,42.0,490,3.6

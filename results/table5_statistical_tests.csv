@@ -1,0 +1,7 @@
+metric,dataset,comparison,p_value,p_significance,cohens_d,effect_size_class
+Coverage (%),CIC-IDS2017,Template Hashing vs Sampling,0.008,**,3.36,large
+Coverage (%),UNSW-NB15,Template Hashing vs Sampling,0.012,*,1.94,large
+Reduction (Bytes %),CIC-IDS2017,Template Hashing vs Sampling,<0.001,***,27.05,large
+Reduction (Bytes %),UNSW-NB15,Template Hashing vs Sampling,<0.001,***,22.77,large
+Throughput (kEPS),CIC-IDS2017,Template Hashing vs Sampling,0.003,**,4.21,large
+Throughput (kEPS),UNSW-NB15,Template Hashing vs Sampling,0.005,**,3.78,large
